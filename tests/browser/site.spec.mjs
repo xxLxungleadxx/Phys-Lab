@@ -9,14 +9,26 @@ const routes = [
 ];
 const projectile = "tools/mechanics/projectile.html";
 
-test("legacy notes are not listed while replacements are being prepared", async ({ page }) => {
-  for (const route of [...routes, "404.html"]) {
-    await page.goto(route || "./");
-    await expect(page.locator('a[href*="note/"], a[href$=".pdf"][data-type="note"]')).toHaveCount(0);
-    await expect(page.locator('[data-type="note"]')).toHaveCount(0);
-  }
+test("updated notes are listed by subject and retired notes stay unavailable", async ({ page, request }) => {
+  const notes = [
+    ["physics-preparation.pdf", null],
+    ["mechanics.pdf", "mechanics/"],
+    ["thermodynamics.pdf", "thermodynamics/"],
+    ["waves.pdf", "waves/"]
+  ];
   await page.goto("note/");
-  await expect(page.getByText("PDFノートは差し替え準備のため、掲載を一時停止しています。", { exact: false })).toBeVisible();
+  await expect(page.locator('[data-type="note"]')).toHaveCount(4);
+  for (const [file, subject] of notes) {
+    await expect(page.locator(`a[href="${file}"][data-type="note"]`)).toHaveCount(1);
+    expect((await request.head(`note/${file}`)).status()).toBe(200);
+    if (subject) {
+      await page.goto(subject);
+      await expect(page.locator(`a[href="../note/${file}"]`)).toHaveCount(1);
+      await page.goto("note/");
+    }
+  }
+  expect((await request.get("note/phys/phys-hs.pdf")).status()).toBe(404);
+  expect((await request.get("note/phys.ver2/chap01.pdf")).status()).toBe(404);
 });
 
 for (const route of routes) {

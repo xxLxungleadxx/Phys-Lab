@@ -30,3 +30,6 @@
 /note/phys/phys-hs_chap4.pdf
 /note/phys/phys-hs_chap5.pdf
 /note/phys/phys-logic.pdf
+
+# Local source copies; publish only the descriptive PDF filenames in note/.
+/note/phys.ver2/

@@ -22,3 +22,4 @@ exclude:
   - package-lock.json
   - playwright.config.mjs
   - note/phys/
+  - note/phys.ver2/
